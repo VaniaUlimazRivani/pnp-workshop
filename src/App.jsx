@@ -11,6 +11,7 @@ import {
   DEFAULT_ROOM_ID,
   ensureDefaultRoom,
   createOrJoinRoom,
+  inviteMemberToRoom,
   subscribeToRooms,
   subscribeToMessages,
   sendMessage,
@@ -151,6 +152,7 @@ export default function App() {
     try {
       if (typeof subscribeToRooms === "function") {
         unsubscribeRooms = subscribeToRooms(
+          user.email,
           (roomList) => {
             setRooms(Array.isArray(roomList) ? roomList : []);
           },
@@ -251,19 +253,21 @@ export default function App() {
     }
   };
 
-  // Handler Buat / Gabung Room
-  const handleCreateOrJoinRoom = async (code, customName) => {
+  // Handler Buat / Gabung Room (Publik maupun Privat)
+  const handleCreateOrJoinRoom = async (code, customName, options = {}) => {
     try {
       if (typeof createOrJoinRoom !== "function") {
         throw new Error("Fitur room belum diimplementasikan (Tahap 3).");
       }
-      const result = await createOrJoinRoom(code, customName, user);
+      const result = await createOrJoinRoom(code, customName, user, options);
       if (result?.id) {
         setActiveRoomId(result.id);
         showToast(
           result.created
-            ? `Room #${result.id} berhasil dibuat!`
-            : `Berhasil bergabung ke room #${result.id}.`,
+            ? result.isPrivate
+              ? `Room privat "${result.id}" berhasil dibuat!`
+              : `Room #${result.id} berhasil dibuat!`
+            : `Berhasil bergabung ke room ${result.isPrivate ? "privat " : "#"}${result.id}.`,
           "success"
         );
         return true;
@@ -272,6 +276,27 @@ export default function App() {
     } catch (error) {
       showToast(
         getFriendlyErrorMessage(error, "Gagal membuat atau bergabung ke room."),
+        "error"
+      );
+      return false;
+    }
+  };
+
+  // Handler Undang Teman ke Room Privat
+  const handleInviteMembers = async (rawEmails) => {
+    try {
+      if (typeof inviteMemberToRoom !== "function") {
+        throw new Error("Fitur undang anggota belum tersedia.");
+      }
+      const added = await inviteMemberToRoom(activeRoomId, rawEmails);
+      showToast(
+        `Berhasil mengundang ${added.join(", ")} ke room privat ini!`,
+        "success"
+      );
+      return true;
+    } catch (error) {
+      showToast(
+        getFriendlyErrorMessage(error, "Gagal mengundang teman."),
         "error"
       );
       return false;
@@ -463,6 +488,7 @@ export default function App() {
           messageCount={messages.length}
           onOpenSidebar={() => setSidebarOpen(true)}
           onSummarize={handleSummarize}
+          onInviteMembers={handleInviteMembers}
           isSummarizing={isSummarizing}
         />
 

@@ -115,8 +115,8 @@ Sekarang kita akan mengunduh proyek starter kit, memasang dependensi, dan mengis
 Buka terminal di folder kerja Anda, lalu jalankan:
 
 ```bash
-git clone -b starter https://github.com/USERNAME_PEMATERI/firechat-ai.git
-cd firechat-ai
+git clone -b starter https://github.com/VaniaUlimazRivani/pnp-workshop.git
+cd pnp-workshop
 ```
 
 ### Langkah 2: Pasang Dependensi
@@ -340,6 +340,43 @@ import { db } from "./firebase";
 export const DEFAULT_ROOM_ID = "umum-workshop";
 
 /**
+ * Daftar kata kasar (Indonesia & Inggris) untuk moderasi otomatis sebelum pesan disimpan.
+ */
+const BLOCKED_WORDS = [
+  "anjing", "anjir", "anjay", "anjg", "ajg", "asw", "asu",
+  "bangsat", "bgst", "bajingan", "bego", "begok", "bloon", "bodoh",
+  "brengsek", "bacot", "bct", "bangke", "babi",
+  "cok", "cuk", "jancok", "jancuk", "dancok", "dancuk", "jangkrik",
+  "goblok", "gblk", "goblog", "gila", "geblek",
+  "kampret", "keparat", "kontol", "kntl", "kntol", "kimak", "kimaq",
+  "kunyuk", "lonte", "memek", "mmk", "monyet", "ngentot", "ngntot", "entot",
+  "pantek", "perek", "pepek", "puki", "pukimak", "setan", "sialan", "sinting",
+  "tai", "taik", "taek", "tolol", "tll", "tot", "ngentod",
+  "fuck", "fck", "fuk", "shit", "bitch", "asshole", "bastard", "dick", "pussy", "stupid", "idiot",
+];
+
+export function containsProfanity(text) {
+  const normalized = String(text || "")
+    .toLowerCase()
+    .replace(/0/g, "o")
+    .replace(/[1!|]/g, "i")
+    .replace(/3/g, "e")
+    .replace(/[4@]/g, "a")
+    .replace(/[5$]/g, "s")
+    .replace(/7/g, "t")
+    .replace(/[^a-z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!normalized) return false;
+
+  return BLOCKED_WORDS.some((word) => {
+    const pattern = new RegExp(`\\b${word}\\b`, "i");
+    return pattern.test(normalized);
+  });
+}
+
+/**
  * Format kode room agar seragam: huruf kecil, spasi menjadi tanda strip (-),
  * dan hanya menyisakan huruf, angka, strip, atau garis bawah.
  */
@@ -471,9 +508,18 @@ export async function sendMessage(roomId, { text, user, hasImageContext = false 
     throw new Error("Tidak dapat mengirim pesan. Pastikan Anda sudah login.");
   }
 
+  const trimmedText = text.trim();
+
+  // Moderasi otomatis: blokir pesan kasar sebelum masuk ke Firestore
+  if (containsProfanity(trimmedText)) {
+    throw new Error(
+      "Pesan diblokir karena mengandung kata yang kurang pantas. Mari jaga obrolan tetap sopan!"
+    );
+  }
+
   const messagesRef = collection(db, "rooms", roomId, "messages");
   const docRef = await addDoc(messagesRef, {
-    text: text.trim(),
+    text: trimmedText,
     senderId: user.uid,
     senderName: user.displayName || "Peserta",
     senderPhoto: user.photoURL || null,

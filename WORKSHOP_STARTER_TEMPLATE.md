@@ -171,7 +171,7 @@ git add .
 git commit -m "feat: proyek lengkap FireChat AI (branch final)"
 
 # 5. Hubungkan ke repository GitHub Anda (ganti URL dengan repo Anda)
-git remote add origin https://github.com/USERNAME_ANDA/firechat-ai.git
+git remote add origin https://github.com/VaniaUlimazRivani/pnp-workshop.git
 
 # 6. Push branch final ke GitHub
 git push -u origin final
@@ -205,6 +205,6 @@ git push -u origin starter
 ### Langkah 3: Tips Pengaturan Default Branch di GitHub
 - Di halaman repository GitHub Anda, buka **Settings → General → Default branch**, lalu Anda bisa menjadikan `starter` sebagai default branch selama acara berlangsung agar peserta langsung mendapatkan starter kit, atau tetap biarkan peserta menjalankan:
   ```bash
-  git clone -b starter https://github.com/USERNAME_ANDA/firechat-ai.git
+  git clone -b starter https://github.com/VaniaUlimazRivani/pnp-workshop.git
   ```
 - Jika ada peserta yang tertinggal di tengah sesi, mereka cukup melihat kode referensi pada branch `final` di GitHub!

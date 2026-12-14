@@ -192,6 +192,9 @@ export default function ChatInput({ onSendMessage, onNotifyError, disabled }) {
       }
     } finally {
       setIsSending(false);
+      requestAnimationFrame(() => {
+        textareaRef.current?.focus();
+      });
     }
   };
 
@@ -290,7 +293,8 @@ export default function ChatInput({ onSendMessage, onNotifyError, disabled }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
-            disabled={disabled || isSending}
+            disabled={disabled}
+            readOnly={isSending}
             maxLength={4000}
             placeholder="Tulis pesan... (ketik @ai untuk memanggil asisten Gemini)"
             className="w-full min-h-[44px] max-h-32 px-4 py-2.5 rounded-xl bg-sky-50/70 focus:bg-white border border-sky-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-sky-200 resize-none leading-relaxed transition"

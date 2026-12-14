@@ -2,20 +2,41 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Helper: cek apakah user yang login boleh mengakses room (Publik atau anggota Room Privat)
+    function isRoomMember(roomData) {
+      return roomData.isPrivate == false
+        || (request.auth.token.email != null
+            && request.auth.token.email.lower() in roomData.members);
+    }
+
+    function canAccessRoom(roomId) {
+      return isRoomMember(get(/databases/$(database)/documents/rooms/$(roomId)).data);
+    }
+
     // Aturan untuk koleksi Rooms
     match /rooms/{roomId} {
-      // Hanya user yang sudah login dapat membaca, membuat, dan memperbarui room (termasuk status aiTyping)
-      allow read: if request.auth != null;
-      allow create, update: if request.auth != null;
+      // Room publik bisa dibaca semua user login; Room privat HANYA bisa dibaca anggotanya
+      allow read: if request.auth != null && isRoomMember(resource.data);
+
+      // Membuat room: jika privat, email pembuat wajib masuk di daftar members
+      allow create: if request.auth != null && (
+        request.resource.data.isPrivate == false
+        || (request.auth.token.email != null
+            && request.auth.token.email.lower() in request.resource.data.members)
+      );
+
+      // Memperbarui room (status aiTyping atau mengundang anggota baru): hanya anggota yang punya akses
+      allow update: if request.auth != null && isRoomMember(resource.data);
       allow delete: if false;
 
       // Aturan untuk sub-koleksi Messages di dalam Room
       match /messages/{messageId} {
-        // Hanya user yang sudah login dapat membaca pesan
-        allow read: if request.auth != null;
+        // Hanya user yang punya akses ke room tersebut yang dapat membaca pesan
+        allow read: if request.auth != null && canAccessRoom(roomId);
 
-        // Hanya user yang sudah login dapat mengirim pesan dengan teks string maks 4000 karakter
+        // Hanya user yang punya akses ke room yang dapat mengirim pesan (teks maks 4000 karakter)
         allow create: if request.auth != null
+          && canAccessRoom(roomId)
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 4000;
