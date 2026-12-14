@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Aturan untuk koleksi Rooms
+    match /rooms/{roomId} {
+      // Hanya user yang sudah login dapat membaca, membuat, dan memperbarui room (termasuk status aiTyping)
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+      allow delete: if false;
+
+      // Aturan untuk sub-koleksi Messages di dalam Room
+      match /messages/{messageId} {
+        // Hanya user yang sudah login dapat membaca pesan
+        allow read: if request.auth != null;
+
+        // Hanya user yang sudah login dapat mengirim pesan dengan teks string maks 4000 karakter
+        allow create: if request.auth != null
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 4000;
+
+        // Pesan tidak boleh diedit setelah terkirim
+        allow update: if false;
+
+        // Penghapusan pesan hanya diizinkan oleh pemilik pesan tersebut
+        allow delete: if request.auth != null
+          && resource.data.senderId == request.auth.uid;
+      }
+    }
+  }
+}
