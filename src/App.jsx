@@ -77,6 +77,7 @@ export default function App() {
   const [summaryContent, setSummaryContent] = useState("");
 
   const [toast, setToast] = useState(null);
+  const [quickPromptText, setQuickPromptText] = useState("");
 
   const showToast = useCallback((message, type = "info") => {
     setToast({ id: Date.now(), message, type });
@@ -216,7 +217,7 @@ export default function App() {
       rooms.find((r) => r.id === activeRoomId) || {
         id: activeRoomId,
         code: activeRoomId,
-        name: activeRoomId === "umum-workshop" ? "# Umum Workshop" : `# ${activeRoomId}`,
+        name: activeRoomId === "umum-workshop" ? "# Diskusi Umum" : `# ${activeRoomId}`,
         aiTyping: false,
       }
     );
@@ -412,12 +413,12 @@ export default function App() {
   const toastElement = toast && (
     <div className="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] animate-in fade-in slide-in-from-bottom-2">
       <div
-        className={`flex items-start gap-3 px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-sm ${
+        className={`flex items-start gap-3 px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-xl text-sm ${
           toast.type === "error"
-            ? "bg-rose-50 border-rose-200 text-rose-800"
+            ? "bg-rose-50/95 border-rose-200 text-rose-800"
             : toast.type === "success"
-            ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-            : "bg-white border-sky-200 text-slate-800"
+            ? "bg-emerald-50/95 border-emerald-200 text-emerald-800"
+            : "bg-white/95 border-violet-200 text-slate-800"
         }`}
       >
         {toast.type === "error" ? (
@@ -448,8 +449,8 @@ export default function App() {
   // Loading awal saat mengecek sesi login
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-white text-slate-700 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="min-h-screen bg-chat-pattern text-slate-700 flex flex-col items-center justify-center gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-fuchsia-600" />
         <p className="text-sm font-medium text-slate-600">Menyiapkan FireChat AI...</p>
       </div>
     );
@@ -467,7 +468,7 @@ export default function App() {
 
   // Sudah login -> Layout 2 kolom (Sidebar + Chat Area)
   return (
-    <div className="h-screen w-screen overflow-hidden bg-sky-50 text-slate-800 flex">
+    <div className="h-screen w-screen overflow-hidden bg-[#fffdf9] text-slate-800 flex">
       <Sidebar
         user={user}
         rooms={rooms}
@@ -482,7 +483,7 @@ export default function App() {
         onClose={() => setSidebarOpen(false)}
       />
 
-      <main className="flex-1 min-w-0 h-full flex flex-col bg-sky-50/50">
+      <main className="flex-1 min-w-0 h-full flex flex-col bg-[#fffdf9]">
         <ChatHeader
           activeRoom={activeRoom}
           messageCount={messages.length}
@@ -497,12 +498,15 @@ export default function App() {
           currentUser={user}
           aiTyping={Boolean(activeRoom?.aiTyping)}
           onDeleteMessage={handleDeleteMessage}
+          onQuickPrompt={(prompt) => setQuickPromptText(prompt)}
           roomName={activeRoom?.name}
         />
 
         <ChatInput
           onSendMessage={handleSendMessage}
           onNotifyError={(msg) => showToast(msg, "error")}
+          quickPromptText={quickPromptText}
+          onClearQuickPrompt={() => setQuickPromptText("")}
           disabled={!activeRoomId}
         />
       </main>

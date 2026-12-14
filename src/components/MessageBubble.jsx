@@ -48,30 +48,30 @@ export default function MessageBubble({ message, currentUser, onDelete }) {
     const personaName = PERSONA_LABELS[message.personaUsed] || "FireChat AI";
 
     return (
-      <div className="flex items-start gap-3 max-w-3xl">
-        <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-md shadow-sky-500/20 flex-none mt-0.5">
+      <div className="flex items-start gap-3 max-w-3xl animate-msg-in">
+        <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-500 flex items-center justify-center shadow-md shadow-fuchsia-500/25 ring-2 ring-white flex-none mt-0.5">
           <Bot className="h-5 w-5 text-white" />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className="text-xs font-bold text-blue-700">FireChat AI</span>
-            <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-[10px] font-bold text-blue-700">
+            <span className="text-xs font-bold text-violet-700">FireChat AI</span>
+            <span className="px-2 py-0.5 rounded-full bg-fuchsia-100 border border-fuchsia-200 text-[10px] font-bold text-fuchsia-700">
               {personaName}
             </span>
             <span className="text-[11px] text-slate-400">{timeLabel}</span>
           </div>
 
-          <div className="rounded-2xl rounded-tl-sm bg-gradient-to-br from-white via-white to-sky-50/90 border border-sky-200 px-4 py-3.5 shadow-sm shadow-sky-200/40">
+          <div className="rounded-2xl rounded-tl-sm bg-white/95 backdrop-blur-sm border border-violet-200/80 ring-1 ring-pink-100/80 px-4 py-3.5 shadow-md shadow-violet-100/50">
             <div className="ai-markdown">
               <ReactMarkdown>{message.text || ""}</ReactMarkdown>
             </div>
 
-            <div className="mt-3 pt-2 border-t border-sky-100 flex items-center justify-end">
+            <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end">
               <button
                 type="button"
                 onClick={handleCopyAiText}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-blue-700 hover:bg-sky-100/70 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-violet-700 hover:bg-violet-50 transition cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -95,7 +95,7 @@ export default function MessageBubble({ message, currentUser, onDelete }) {
   // 2. Bubble Pesan Saya (Kanan — Biru Cerah)
   if (isMe) {
     return (
-      <div className="group flex items-end justify-end gap-2">
+      <div className="group flex items-end justify-end gap-2 animate-msg-in">
         <button
           type="button"
           onClick={() => onDelete(message.id)}
@@ -107,7 +107,7 @@ export default function MessageBubble({ message, currentUser, onDelete }) {
         </button>
 
         <div className="max-w-[82%] sm:max-w-[70%]">
-          <div className="rounded-2xl rounded-br-sm bg-gradient-to-br from-sky-500 to-blue-600 text-white px-4 py-2.5 shadow-md shadow-blue-500/20">
+          <div className="rounded-2xl rounded-br-sm bg-gradient-to-br from-orange-500 via-pink-500 to-violet-600 text-white px-4 py-2.5 shadow-md shadow-pink-500/20">
             {message.hasImageContext && (
               <div className="mb-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/20 text-white text-[11px] font-semibold">
                 <ImageIcon className="h-3 w-3" />
@@ -128,7 +128,7 @@ export default function MessageBubble({ message, currentUser, onDelete }) {
 
   // 3. Bubble Pesan Teman (Kiri — Putih Bersih)
   return (
-    <div className="flex items-start gap-2.5 max-w-[85%] sm:max-w-[72%]">
+    <div className="flex items-start gap-2.5 max-w-[85%] sm:max-w-[72%] animate-msg-in">
       {message.senderPhoto ? (
         <img
           src={message.senderPhoto}
@@ -137,7 +137,7 @@ export default function MessageBubble({ message, currentUser, onDelete }) {
           className="h-8 w-8 rounded-full object-cover border-2 border-white shadow-xs flex-none mt-1"
         />
       ) : (
-        <div className="h-8 w-8 rounded-full bg-sky-200 text-blue-800 font-bold text-xs flex items-center justify-center flex-none mt-1">
+        <div className="h-8 w-8 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs flex items-center justify-center flex-none mt-1">
           {(message.senderName || "U").charAt(0).toUpperCase()}
         </div>
       )}
@@ -150,9 +150,9 @@ export default function MessageBubble({ message, currentUser, onDelete }) {
           <span className="text-[11px] text-slate-400">{timeLabel}</span>
         </div>
 
-        <div className="rounded-2xl rounded-tl-sm bg-white border border-sky-100 px-4 py-2.5 text-slate-800 shadow-xs">
+        <div className="rounded-2xl rounded-tl-sm bg-white border border-slate-200/80 px-4 py-2.5 text-slate-800 shadow-xs">
           {message.hasImageContext && (
-            <div className="mb-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-blue-700 text-[11px] font-semibold">
+            <div className="mb-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold">
               <ImageIcon className="h-3 w-3" />
               <span>Melampirkan gambar untuk @ai</span>
             </div>

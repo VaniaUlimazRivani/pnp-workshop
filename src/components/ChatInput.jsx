@@ -66,7 +66,13 @@ function compressImageIfNeeded(file) {
   });
 }
 
-export default function ChatInput({ onSendMessage, onNotifyError, disabled }) {
+export default function ChatInput({
+  onSendMessage,
+  onNotifyError,
+  quickPromptText,
+  onClearQuickPrompt,
+  disabled,
+}) {
   const [text, setText] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
@@ -75,6 +81,15 @@ export default function ChatInput({ onSendMessage, onNotifyError, disabled }) {
 
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
+
+  // Isi textarea otomatis saat user mengklik contoh prompt di empty state
+  useEffect(() => {
+    if (quickPromptText) {
+      setText(quickPromptText);
+      onClearQuickPrompt?.();
+      textareaRef.current?.focus();
+    }
+  }, [quickPromptText, onClearQuickPrompt]);
 
   // Hitung mundur cooldown 5 detik setelah memicu @ai
   useEffect(() => {
@@ -206,21 +221,21 @@ export default function ChatInput({ onSendMessage, onNotifyError, disabled }) {
   };
 
   return (
-    <div className="px-4 sm:px-6 py-3.5 bg-white border-t border-sky-100 flex-none">
+    <div className="px-4 sm:px-6 py-3 bg-white/85 backdrop-blur-xl border-t border-slate-200/80 flex-none">
       {/* Preview Lampiran Gambar */}
       {imagePreviewUrl && (
-        <div className="mb-3 flex items-center gap-3 p-2.5 rounded-2xl bg-sky-50 border border-sky-200 w-fit max-w-full">
+        <div className="mb-2.5 flex items-center gap-3 p-2 rounded-2xl bg-amber-50 border border-amber-200 w-fit max-w-full">
           <img
             src={imagePreviewUrl}
             alt="Preview lampiran"
-            className="h-14 w-14 rounded-xl object-cover border border-sky-200 flex-none"
+            className="h-12 w-12 rounded-xl object-cover border border-amber-200 flex-none"
           />
           <div className="min-w-0 pr-2">
             <p className="text-xs font-bold text-slate-800 truncate max-w-[200px]">
               {imageFile?.name}
             </p>
-            <p className="text-[11px] text-blue-600 mt-0.5 font-medium">
-              {(imageFile?.size / 1024).toFixed(0)} KB • Dikirim langsung ke Gemini AI
+            <p className="text-[11px] text-amber-700 font-medium">
+              {(imageFile?.size / 1024).toFixed(0)} KB • Siap dikirim ke AI
             </p>
           </div>
           <button
@@ -234,36 +249,11 @@ export default function ChatInput({ onSendMessage, onNotifyError, disabled }) {
         </div>
       )}
 
-      {/* Baris Input */}
-      <form onSubmit={handleSubmit} className="flex items-end gap-2">
-        {/* Tombol Cepat @ai */}
-        <button
-          type="button"
-          onClick={handleInsertAi}
-          disabled={aiCooldown > 0}
-          title="Sisipkan @ai untuk memanggil Gemini"
-          className={`h-11 px-3.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition flex-none cursor-pointer ${
-            aiCooldown > 0
-              ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
-              : containsAiMention
-              ? "bg-sky-100 border-blue-400 text-blue-700 shadow-2xs"
-              : "bg-sky-50 border-sky-200 text-blue-600 hover:bg-sky-100 hover:border-blue-300"
-          }`}
-        >
-          {aiCooldown > 0 ? (
-            <>
-              <Clock className="h-4 w-4 text-sky-500" />
-              <span>{aiCooldown}d</span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="h-4 w-4" />
-              <span className="hidden sm:inline">@ai</span>
-            </>
-          )}
-        </button>
-
-        {/* Tombol Lampirkan Gambar */}
+      {/* Satu Unified Composer Bar */}
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-50/90 border border-slate-200 focus-within:bg-white focus-within:border-pink-400 focus-within:ring-2 focus-within:ring-pink-200/70 shadow-sm transition"
+      >
         <input
           ref={fileInputRef}
           type="file"
@@ -271,61 +261,78 @@ export default function ChatInput({ onSendMessage, onNotifyError, disabled }) {
           onChange={handleFileChange}
           className="hidden"
         />
+
+        {/* Tombol @ai */}
+        <button
+          type="button"
+          onClick={handleInsertAi}
+          disabled={aiCooldown > 0}
+          title="Sisipkan @ai untuk memanggil Gemini"
+          className={`h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition flex-none cursor-pointer ${
+            aiCooldown > 0
+              ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+              : containsAiMention
+              ? "bg-gradient-to-r from-violet-100 to-fuchsia-100 border border-violet-300 text-violet-700"
+              : "bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200"
+          }`}
+        >
+          {aiCooldown > 0 ? (
+            <>
+              <Clock className="h-3.5 w-3.5 text-violet-500" />
+              <span>{aiCooldown}d</span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>@ai</span>
+            </>
+          )}
+        </button>
+
+        {/* Tombol Lampirkan Gambar */}
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          title="Lampirkan gambar (PNG/JPEG/WebP, maks 10MB, kompres otomatis)"
-          className={`h-11 w-11 rounded-xl border flex items-center justify-center transition flex-none cursor-pointer ${
+          title="Lampirkan gambar (PNG/JPEG/WebP, maks 10MB)"
+          className={`h-9 w-9 rounded-xl flex items-center justify-center transition flex-none cursor-pointer ${
             imageFile
-              ? "bg-sky-100 border-blue-400 text-blue-700"
-              : "bg-sky-50 border-sky-200 text-slate-600 hover:text-blue-600 hover:bg-sky-100 hover:border-blue-300"
+              ? "bg-amber-100 text-amber-700 border border-amber-300"
+              : "text-slate-500 hover:text-orange-600 hover:bg-orange-50"
           }`}
           aria-label="Lampirkan gambar"
         >
-          <ImagePlus className="h-5 w-5" />
+          <ImagePlus className="h-4 w-4" />
         </button>
 
         {/* Textarea Pesan */}
-        <div className="flex-1 relative">
-          <textarea
-            ref={textareaRef}
-            rows={1}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={disabled}
-            readOnly={isSending}
-            maxLength={4000}
-            placeholder="Tulis pesan... (ketik @ai untuk memanggil asisten Gemini)"
-            className="w-full min-h-[44px] max-h-32 px-4 py-2.5 rounded-xl bg-sky-50/70 focus:bg-white border border-sky-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-sky-200 resize-none leading-relaxed transition"
-          />
-        </div>
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={disabled}
+          readOnly={isSending}
+          maxLength={4000}
+          placeholder="Ketik pesan atau @ai untuk bertanya ke Gemini..."
+          className="flex-1 min-h-[38px] max-h-28 px-2.5 py-2 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none resize-none leading-snug"
+        />
 
         {/* Tombol Kirim */}
         <button
           type="submit"
           disabled={!text.trim() || isSending || disabled || (containsAiMention && aiCooldown > 0)}
-          className="h-11 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm shadow-blue-500/20 transition flex-none cursor-pointer"
+          className="h-9 px-4 rounded-xl bg-gradient-to-r from-orange-500 via-pink-500 to-violet-600 hover:from-orange-600 hover:via-pink-600 hover:to-violet-700 disabled:opacity-35 disabled:cursor-not-allowed text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm shadow-pink-500/20 transition-all flex-none cursor-pointer"
           aria-label="Kirim pesan"
         >
           {isSending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <Send className="h-4 w-4" />
+            <Send className="h-3.5 w-3.5" />
           )}
           <span className="hidden sm:inline">Kirim</span>
         </button>
       </form>
-
-      {/* Hint bawah */}
-      <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 px-1">
-        <span>Enter untuk kirim • Shift+Enter untuk baris baru</span>
-        {aiCooldown > 0 && (
-          <span className="text-blue-600 font-semibold">
-            Cooldown @ai aktif ({aiCooldown} detik)
-          </span>
-        )}
-      </div>
     </div>
   );
 }

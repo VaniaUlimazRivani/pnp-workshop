@@ -10,13 +10,17 @@ service cloud.firestore {
     }
 
     function canAccessRoom(roomId) {
-      return isRoomMember(get(/databases/$(database)/documents/rooms/$(roomId)).data);
+      return (roomId == "umum-workshop" && !exists(/databases/$(database)/documents/rooms/$(roomId)))
+        || (exists(/databases/$(database)/documents/rooms/$(roomId))
+            && isRoomMember(get(/databases/$(database)/documents/rooms/$(roomId)).data));
     }
 
     // Aturan untuk koleksi Rooms
     match /rooms/{roomId} {
-      // Room publik bisa dibaca semua user login; Room privat HANYA bisa dibaca anggotanya
-      allow read: if request.auth != null && isRoomMember(resource.data);
+      // get: izinkan cek dokumen yang belum ada (resource == null) agar createOrJoinRoom / ensureDefaultRoom berjalan mulus
+      allow get: if request.auth != null && (resource == null || isRoomMember(resource.data));
+      // list: hanya room publik atau room privat yang diikuti user
+      allow list: if request.auth != null && isRoomMember(resource.data);
 
       // Membuat room: jika privat, email pembuat wajib masuk di daftar members
       allow create: if request.auth != null && (

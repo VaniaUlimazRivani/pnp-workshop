@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentasi — FireChat AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fffdf9;
+      --card: rgba(255, 255, 255, 0.88);
+      --border: rgba(236, 72, 153, 0.22);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #f97316;
+      --accent2: #ec4899;
+      --accent3: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      user-select: none;
+    }
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(251, 146, 60, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(236, 72, 153, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.14), transparent 44%),
+        radial-gradient(circle at 18% 85%, rgba(139, 92, 246, 0.14), transparent 44%),
+        radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+      z-index: 0;
+    }
+    .deck {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 56px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      font-size: 13px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f97316, #ec4899, #8b5cf6);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.55);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #fdf2f8; border-color: #f472b6; color: #be185d; }
+    .btn.active { background: linear-gradient(135deg, #f97316, #ec4899); border-color: transparent; color: #ffffff; }
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 48px;
+      overflow: hidden;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1080px;
+      animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active { display: block; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.12), rgba(236, 72, 153, 0.12), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      color: #be185d;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 4.8vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: #0f172a;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 24px;
+      color: #0f172a;
+    }
+    .grad {
+      background: linear-gradient(135deg, #f97316, #ec4899, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 720px;
+      margin-top: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid #ec4899;
+      border-radius: 20px;
+      padding: 22px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 34px -18px rgba(15, 23, 42, 0.14);
+    }
+    .grid-3 .card:nth-child(1), .grid-2 .card:nth-child(1) { border-top-color: #10b981; }
+    .grid-3 .card:nth-child(2), .grid-2 .card:nth-child(2) { border-top-color: #8b5cf6; }
+    .grid-3 .card:nth-child(3), .grid-2 .card:nth-child(3) { border-top-color: #f97316; }
+    .grid-2 .card:nth-child(4) { border-top-color: #ec4899; }
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .card p, .card li {
+      font-size: 0.94rem;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .card code {
+      background: #fdf2f8;
+      color: #be185d;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.85em;
+    }
+    .card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.14), rgba(236, 72, 153, 0.14));
+      color: #be185d;
+      border: 1px solid rgba(236, 72, 153, 0.28);
+      margin-bottom: 10px;
+    }
+    .grid-3 .card:nth-child(1) .badge, .grid-2 .card:nth-child(1) .badge {
+      background: rgba(16, 185, 129, 0.14);
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .grid-3 .card:nth-child(2) .badge, .grid-2 .card:nth-child(2) .badge {
+      background: rgba(139, 92, 246, 0.14);
+      color: #6d28d9;
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+    .grid-3 .card:nth-child(3) .badge, .grid-2 .card:nth-child(3) .badge {
+      background: rgba(249, 115, 22, 0.14);
+      color: #c2410c;
+      border-color: rgba(249, 115, 22, 0.3);
+    }
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .flow-box {
+      flex: 1;
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.1);
+    }
+    .flow-box h3 { color: #0f172a; }
+    .flow-arrow {
+      font-size: 1.4rem;
+      color: #ec4899;
+      font-weight: 700;
+    }
+    .url-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding: 14px 24px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f97316, #ec4899, #8b5cf6);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 14px 30px -10px rgba(236, 72, 153, 0.45);
+    }
+    .notes-drawer {
+      display: none;
+      padding: 14px 28px;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #e2e8f0;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .notes-drawer.open { display: block; }
+    .notes-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #db2777;
+      margin-bottom: 4px;
+    }
+    .footer {
+      height: 50px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .progress-track {
+      position: fixed;
+      bottom: 50px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.18);
+      z-index: 5;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #f97316, #ec4899, #8b5cf6);
+      transition: width 0.25s ease;
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .flow { grid-template-columns: 1fr; flex-direction: column; }
+      .stage { padding: 18px; overflow-y: auto; }
+    }
+    @media print {
+      body { overflow: visible; background: #fffdf9; }
+      .topbar, .footer, .progress-track, .notes-drawer { display: none !important; }
+      .stage { display: block; padding: 0; }
+      .slide { display: block !important; page-break-after: always; padding: 40px; min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div class="deck">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>FireChat AI — Presentasi Proyek</span>
+      </div>
+      <div class="controls">
+        <button class="btn" id="notesBtn" onclick="toggleNotes()">Catatan Pembicara (N)</button>
+        <button class="btn" onclick="window.print()">Cetak / PDF</button>
+        <button class="btn" onclick="toggleFullscreen()">Fullscreen (F)</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- Slide 1 -->
+      <section class="slide active" data-note="Selamat pagi Bapak/Ibu dosen dan teman-teman. Hari ini saya akan mempresentasikan FireChat AI, aplikasi group chat real-time yang terintegrasi langsung dengan Gemini AI dan berjalan 100% gratis di Firebase Spark Plan.">
+        <div class="pill">Presentasi Proyek • React + Firebase + Gemini AI</div>
+        <h1>FireChat <span class="grad">AI</span></h1>
+        <p class="subtitle">
+          Aplikasi <strong>Real-Time Group Chat</strong> dengan Asisten Kecerdasan Buatan Kontekstual,
+          Multi-Room Publik &amp; Privat, serta Auto Catch-Up Summary berbasis arsitektur serverless.
+        </p>
+        <div class="grid-3" style="margin-top: 32px;">
+          <div class="card">
+            <span class="badge">Penyaji</span>
+            <h3>Alvin Afalen</h3>
+            <p>Demo Live &amp; Arsitektur Sistem</p>
+          </div>
+          <div class="card">
+            <span class="badge">Stack Utama</span>
+            <h3>React 19 + Firebase</h3>
+            <p>Vite 6, Tailwind CSS v4, Firestore</p>
+          </div>
+          <div class="card">
+            <span class="badge">AI Engine</span>
+            <h3>Gemini 3.5 Flash Lite</h3>
+            <p>Firebase AI Logic (Spark Plan)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 2 -->
+      <section class="slide" data-note="Dalam diskusi kelompok sehari-hari, ada 3 kendala utama: anggota yang telat bergabung bingung mengejar topik, bertanya ke AI harus pindah tab dan copy-paste, serta biaya server backend yang mahal untuk aplikasi real-time.">
+        <div class="pill">01 • Latar Belakang</div>
+        <h2>Mengapa <span class="grad">FireChat AI</span> Dibuat?</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge">Masalah 1</span>
+            <h3>Informasi Tenggelam</h3>
+            <p>Anggota yang baru bergabung kesulitan memahami inti diskusi ketika pesan sudah menumpuk.</p>
+          </div>
+          <div class="card">
+            <span class="badge">Masalah 2</span>
+            <h3>Konteks Terputus</h3>
+            <p>Bertanya ke AI biasanya memaksa pengguna keluar dari grup, menyalin chat, lalu menempel ulang.</p>
+          </div>
+          <div class="card">
+            <span class="badge">Masalah 3</span>
+            <h3>Biaya Infrastruktur</h3>
+            <p>Aplikasi chat real-time + AI umumnya memerlukan VPS atau Cloud Functions berbayar.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3 -->
+      <section class="slide" data-note="FireChat AI menyatukan chat grup real-time dengan asisten AI langsung di dalam room. Seluruh sistem berjalan serverless di Firebase Spark Plan tanpa biaya backend tambahan.">
+        <div class="pill">02 • Solusi</div>
+        <h2>Satu Ruang Obrolan, <span class="grad">Kolaborasi Cerdas</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Real-Time Multi-Room</h3>
+            <p>Sinkronisasi instan menggunakan Cloud Firestore untuk room publik maupun room privat berbasis undangan email.</p>
+          </div>
+          <div class="card">
+            <h3>2. Asisten @ai Kontekstual</h3>
+            <p>Cukup panggil <code>@ai</code> di tengah obrolan; AI otomatis membaca 15 pesan terakhir sebelum menjawab.</p>
+          </div>
+          <div class="card">
+            <h3>3. Auto Catch-Up Summary</h3>
+            <p>Merangkum hingga 20 pesan terakhir menjadi notulensi terstruktur hanya dengan 1 klik.</p>
+          </div>
+          <div class="card">
+            <h3>4. 100% Spark Plan (Gratis)</h3>
+            <p>Berjalan penuh di sisi client + Firebase serverless tanpa Cloud Functions maupun Cloud Storage.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4 -->
+      <section class="slide" data-note="Dari sisi arsitektur, React 19 + Tailwind v4 menangani antarmuka, Firebase Auth & Firestore menangani autentikasi dan pesan real-time, sedangkan Firebase AI Logic menghubungkan langsung ke Gemini 3.5 Flash Lite dengan proteksi App Check.">
+        <div class="pill">03 • Arsitektur &amp; Tech Stack</div>
+        <h2>Arsitektur <span class="grad">Serverless Modern</span></h2>
+        <div class="flow">
+          <div class="flow-box">
+            <span class="badge">Frontend</span>
+            <h3>React 19 + Vite 6</h3>
+            <p style="font-size:0.85rem;color:#475569;margin-top:6px;">Tailwind CSS v4, Lucide Icons, React Markdown</p>
+          </div>
+          <div class="flow-arrow">⇄</div>
+          <div class="flow-box">
+            <span class="badge">Auth &amp; Database</span>
+            <h3>Firebase Auth &amp; Firestore</h3>
+            <p style="font-size:0.85rem;color:#475569;margin-top:6px;">Google Sign-In, onSnapshot, Security Rules</p>
+          </div>
+          <div class="flow-arrow">⇄</div>
+          <div class="flow-box">
+            <span class="badge">AI &amp; Proteksi</span>
+            <h3>Firebase AI Logic</h3>
+            <p style="font-size:0.85rem;color:#475569;margin-top:6px;">Gemini 3.5 Flash Lite + App Check</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 22px;">
+          <h3>Keunggulan Teknis</h3>
+          <p>Query daftar room dipisah menjadi 2 listener (Publik &amp; Privat) lalu digabung di client sehingga <strong>tidak memerlukan Composite Index manual</strong> di Firestore.</p>
+        </div>
+      </section>
+
+      <!-- Slide 5 -->
+      <section class="slide" data-note="Pengguna login cepat memakai akun Google. Tersedia room publik default # Umum Workshop serta kemampuan membuat room privat yang hanya bisa dibuka oleh email yang diundang dan dijaga langsung oleh Firestore Rules.">
+        <div class="pill">04 • Fitur Utama 1</div>
+        <h2>Autentikasi &amp; <span class="grad">Multi-Room Publik/Privat</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge">Autentikasi</span>
+            <h3>Google Sign-In</h3>
+            <ul>
+              <li>Login 1 klik via <code>signInWithPopup</code>.</li>
+              <li>Menampilkan nama &amp; foto profil otomatis.</li>
+              <li>Status sesi dipantau real-time dengan <code>onAuthStateChanged</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge">Akses Terkontrol</span>
+            <h3>Room Publik vs Privat</h3>
+            <ul>
+              <li>Room default <strong># Diskusi Umum</strong> otomatis tersedia.</li>
+              <li>Room <strong>Privat</strong> hanya bisa diakses email Google yang diundang.</li>
+              <li>Divalidasi di database melalui helper <code>isRoomMember()</code> di Firestore Rules.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 6 -->
+      <section class="slide" data-note="Asisten @ai memiliki 3 persona yang bisa dipilih di sidebar, mendukung input gambar dengan kompresi otomatis di browser, serta dilengkapi indikator mengetik dan cooldown 5 detik untuk mencegah spam.">
+        <div class="pill">05 • Fitur Utama 2</div>
+        <h2>Asisten <span class="grad">@ai Kontekstual</span> &amp; Multimodal</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge">3 Persona AI</span>
+            <h3>Gaya Jawaban Adaptif</h3>
+            <ul>
+              <li><strong>Asisten Santai</strong> — ramah &amp; ringkas.</li>
+              <li><strong>Mentor Coding IT</strong> — teknis &amp; contoh kode.</li>
+              <li><strong>Moderator Diskusi</strong> — netral, pro &amp; kontra.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge">Multimodal</span>
+            <h3>Analisis Gambar Lokal</h3>
+            <p>Gambar hingga 10 MB dikompres otomatis di browser menjadi JPEG lalu dikirim sebagai Base64 <code>inlineData</code> ke Gemini tanpa biaya Storage.</p>
+          </div>
+          <div class="card">
+            <span class="badge">Anti-Double Trigger</span>
+            <h3>Eksekusi Terkendali</h3>
+            <p>AI dipicu hanya dari perangkat pengirim, menampilkan status <em>"FireChat AI sedang mengetik..."</em> ke semua anggota, plus cooldown 5 detik.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 7 -->
+      <section class="slide" data-note="Fitur Rangkum Obrolan menghasilkan ringkasan 3 bagian rapi untuk 20 pesan terakhir, sementara filter kata kasar otomatis mencegah kata tidak pantas masuk ke database.">
+        <div class="pill">06 • Fitur Utama 3</div>
+        <h2>Auto Catch-Up Summary &amp; <span class="grad">Moderasi</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge">Notulensi Instan</span>
+            <h3>Rangkum Obrolan (20 Pesan)</h3>
+            <ul>
+              <li><strong>Ringkasan Singkat:</strong> inti topik diskusi.</li>
+              <li><strong>Poin Penting per Peserta:</strong> kontribusi tiap anggota.</li>
+              <li><strong>Kesimpulan / Tindak Lanjut:</strong> keputusan &amp; aksi berikutnya + tombol Salin.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge">Moderasi Otomatis</span>
+            <h3>Filter Kata Kasar + Leetspeak</h3>
+            <p>Mendeteksi kata terlarang Bahasa Indonesia &amp; Inggris sebelum tersimpan ke Firestore, termasuk penyamaran angka/simbol seperti <code>g0bl0k</code> atau <code>b@ngsat</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 8 -->
+      <section class="slide" data-note="Keamanan aplikasi ditegakkan melalui Firestore Security Rules: wajib login, batasan panjang pesan 1 sampai 4000 karakter, pesan tidak dapat diedit, dan hanya pemilik pesan yang boleh menghapus pesannya.">
+        <div class="pill">07 • Keamanan</div>
+        <h2>Proteksi Data &amp; <span class="grad">Firestore Rules</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Validasi Akses &amp; Pesan</h3>
+            <ul>
+              <li>Wajib terautentikasi (<code>request.auth != null</code>).</li>
+              <li>Pesan dibatasi 1–4000 karakter.</li>
+              <li>Pesan bersifat immutable (<code>allow update: if false</code>).</li>
+              <li>Hanya pengirim asli (<code>senderId == uid</code>) yang boleh menghapus pesan.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Firebase App Check</h3>
+            <ul>
+              <li>Melindungi endpoint Gemini Developer API dari penyalahgunaan.</li>
+              <li>Mendukung Debug Token di <code>localhost</code> &amp; reCAPTCHA v3 di produksi.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 9 -->
+      <section class="slide" data-note="Secara jujur, aplikasi ini masih memiliki beberapa keterbatasan seperti gambar yang tidak disimpan permanen dan moderasi di sisi client, yang dapat menjadi rencana pengembangan di tahap berikutnya.">
+        <div class="pill">08 • Evaluasi</div>
+        <h2>Keterbatasan &amp; <span class="grad">Pengembangan Lanjut</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge">Keterbatasan Saat Ini</span>
+            <h3>Ruang Perbaikan</h3>
+            <ul>
+              <li>Gambar hanya dikirim ke AI (tidak disimpan permanen di chat agar bebas biaya Storage).</li>
+              <li>Filter kata kasar &amp; cooldown masih berjalan di sisi client.</li>
+              <li>Belum ada fitur edit pesan, reply/quote, atau badge unread count.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge">Roadmap</span>
+            <h3>Pengembangan Selanjutnya</h3>
+            <ul>
+              <li>Integrasi Firebase Storage / Cloudinary untuk galeri media.</li>
+              <li>Rate-limit &amp; moderasi berbasis Cloud Functions.</li>
+              <li>Notifikasi push, status online real-time, &amp; automated testing.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 10 -->
+      <section class="slide" data-note="Sekarang saya akan mendemonstrasikan aplikasi FireChat AI secara langsung melalui URL Firebase Hosting yang sudah online. Terima kasih, silakan jika ada pertanyaan.">
+        <div class="pill">09 • Live Demo &amp; Penutup</div>
+        <h1>Terima Kasih! <span class="grad">Mari Kita Demo</span></h1>
+        <p class="subtitle">
+          Alur Demo: Login Google → Kirim pesan di <strong># Diskusi Umum</strong> → Coba Room Privat → Panggil <strong>@ai</strong> (teks/gambar) → Klik <strong>Rangkum Obrolan</strong>.
+        </p>
+        <a class="url-box" href="https://firechat-ai-pnp.web.app" target="_blank" rel="noreferrer">
+          <span>🌐 Live URL:</span>
+          <span>https://firechat-ai-pnp.web.app</span>
+        </a>
+      </section>
+    </main>
+
+    <div class="notes-drawer" id="notesDrawer">
+      <div class="notes-label">Catatan Pembicara (Speaker Notes)</div>
+      <div id="notesText"></div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <footer class="footer">
+      <span>Gunakan tombol panah <strong>← / →</strong> atau klik tombol navigasi</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn" onclick="prevSlide()">← Sebelumnya</button>
+        <span id="counter">1 / 10</span>
+        <button class="btn" onclick="nextSlide()">Berikutnya →</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const progressFill = document.getElementById('progressFill');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesText = document.getElementById('notesText');
+    const notesBtn = document.getElementById('notesBtn');
+    let current = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      notesText.textContent = slides[current].dataset.note || '';
+    }
+
+    function nextSlide() {
+      if (current < slides.length - 1) { current++; render(); }
+    }
+
+    function prevSlide() {
+      if (current > 0) { current--; render(); }
+    }
+
+    function toggleNotes() {
+      const open = notesDrawer.classList.toggle('open');
+      notesBtn.classList.toggle('active', open);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      if (e.key.toLowerCase() === 'n') toggleNotes();
+      if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    });
+
+    render();
+  </script>
+</body>
+</html>

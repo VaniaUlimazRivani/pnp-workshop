@@ -95,7 +95,7 @@ function parseEmailList(rawEmails) {
 }
 
 /**
- * Memastikan room default "# Umum Workshop" selalu tersedia dan berstatus publik (isPrivate: false).
+ * Memastikan room default "# Diskusi Umum" selalu tersedia dan berstatus publik (isPrivate: false).
  */
 export async function ensureDefaultRoom(user) {
   if (!db || !user) return;
@@ -105,7 +105,7 @@ export async function ensureDefaultRoom(user) {
 
   if (!snapshot.exists()) {
     await setDoc(defaultRoomRef, {
-      name: "# Umum Workshop",
+      name: "# Diskusi Umum",
       code: DEFAULT_ROOM_ID,
       isPrivate: false,
       members: [],
@@ -114,9 +114,19 @@ export async function ensureDefaultRoom(user) {
       createdAt: serverTimestamp(),
       aiTyping: false,
     });
-  } else if (snapshot.data()?.isPrivate === undefined) {
-    // Migrasi otomatis untuk room default lama agar terbaca di query publik
-    await setDoc(defaultRoomRef, { isPrivate: false, members: [] }, { merge: true });
+  } else {
+    const data = snapshot.data();
+    const updates = {};
+    if (data?.isPrivate === undefined) {
+      updates.isPrivate = false;
+      updates.members = [];
+    }
+    if (data?.name === "# Umum Workshop") {
+      updates.name = "# Diskusi Umum";
+    }
+    if (Object.keys(updates).length > 0) {
+      await setDoc(defaultRoomRef, updates, { merge: true });
+    }
   }
 }
 

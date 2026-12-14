@@ -19,9 +19,9 @@ export default function SummaryModal({ isOpen, summary, roomName, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-      <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl bg-white border border-sky-200 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl bg-white border border-pink-200 shadow-2xl overflow-hidden">
         {/* Header Modal */}
-        <div className="px-6 py-4 border-b border-sky-100 bg-gradient-to-r from-sky-500 to-blue-600 flex items-center justify-between gap-3 flex-none">
+        <div className="px-6 py-4 border-b border-pink-100 bg-gradient-to-r from-orange-500 via-pink-500 to-violet-600 flex items-center justify-between gap-3 flex-none">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center flex-none">
               <Sparkles className="h-5 w-5 text-white" />
@@ -30,8 +30,8 @@ export default function SummaryModal({ isOpen, summary, roomName, onClose }) {
               <h3 className="text-base font-bold text-white truncate">
                 Ringkasan Obrolan
               </h3>
-              <p className="text-xs text-sky-100 truncate">
-                {roomName || "# Umum Workshop"} • Dihasilkan oleh Gemini 3.5 Flash Lite
+              <p className="text-xs text-white/85 truncate">
+                {roomName || "# Diskusi Umum"} • Dihasilkan oleh Gemini 3.5 Flash Lite
               </p>
             </div>
           </div>
@@ -54,11 +54,11 @@ export default function SummaryModal({ isOpen, summary, roomName, onClose }) {
         </div>
 
         {/* Footer Aksi */}
-        <div className="px-6 py-4 border-t border-sky-100 bg-sky-50/60 flex items-center justify-end gap-2.5 flex-none">
+        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/80 flex items-center justify-end gap-2.5 flex-none">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-semibold text-sm shadow-sm shadow-blue-500/20 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 via-pink-500 to-violet-600 hover:from-orange-600 hover:via-pink-600 hover:to-violet-700 text-white font-semibold text-sm shadow-md shadow-pink-500/20 transition cursor-pointer"
           >
             {copied ? (
               <>
@@ -75,7 +75,7 @@ export default function SummaryModal({ isOpen, summary, roomName, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
           >
             Tutup
           </button>
